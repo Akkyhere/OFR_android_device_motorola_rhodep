@@ -1,51 +1,135 @@
-# OrangeFox Recovery Device configuration for Motorola Moto G82 5G
+# 🦊 OrangeFox Recovery for Motorola Moto G82 5G
 
-## Device specification
+<div align="center">
 
-Basic   | Spec Sheet
--------:|:------------------------
-CPU     | Octa-core (2x2.2 GHz Kryo 660 Gold & 6x1.7 GHz Kryo 660 Silver)
-CHIPSET | Qualcomm SM6375 Snapdragon 695 5G (6 nm)
-GPU     | Adreno 619
-Memory  | 6GB, 8GB
-Shipped Android Version | 12
-Storage | 128GB
-Battery | 5000 mAh
-Dimensions | 160.9 x 74.5 x 8 mm (6.33 x 2.93 x 0.31 in)
-Display | AMOLED, 120Hz, 1080 x 2400 pixels, 20:9 ratio (~402 ppi density)
-Rear Camera 1 | 50 MP, f/1.8 (wide), 1/2.76", 0.64µm, PDAF, OIS
-Rear Camera 2 | 8 MP, f/2.2, 118˚ (ultrawide), 1/4.0", 1.12µm
-Rear Camera 3 | 2 MP, f/2.4, (macro)
-Front Camera | 16 MP, f/2.2, (wide), 1.0µm
+  <img src="https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g82.jpg" width="260" alt="Motorola Moto G82 5G"/>
 
-![Device Picture](https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g82.jpg)
+  <h2>ORANGEFOX RECOVERY</h2>
+  <h3>Motorola Moto G82 5G · rhodep</h3>
 
-### Kernel Source
-From Lineage 24.0 Rhodep
+  **Unofficial Device Tree · OrangeFox 12.1 · Android 16**
 
-### What's working!? :D
-- Touch
-- Backup && Restore
-- Wipe /data
-- Battery && Time
-- Brightness
+  <img src="https://img.shields.io/badge/Device-rhodep-orange?style=for-the-badge" alt="Device"/>
+  <img src="https://img.shields.io/badge/Recovery-OrangeFox%2012.1-orange?style=for-the-badge" alt="OrangeFox"/>
+  <img src="https://img.shields.io/badge/Android-16-blue?style=for-the-badge" alt="Android 16"/>
+  <img src="https://img.shields.io/badge/Status-Unofficial-lightgrey?style=for-the-badge" alt="Unofficial"/>
+
+  *A custom OrangeFox Recovery device configuration for the Motorola Moto G82 5G.*
+
+</div>
+
+---
+
+## 🧩 Device Base
+
+This OrangeFox device configuration uses the **LineageOS 24.0 (Android 16) Rhodep kernel and device resources** as its foundation.
+
+## ✅ What's Working
+
+The following recovery features have been tested and are working:
+
+- Touchscreen
+- Backup and Restore
+- Wiping `/data`
+- Battery and Time
+- Brightness Control
 - MicroSD Card
-- Flashing zips
-- MTP && USB Mode Storage
-- ADB, ADB sideload, MTP, fastbootd
+- Flashing ZIP Packages
+- MTP and USB Storage
+- ADB
+- ADB Sideload
+- fastbootd
 
-**Build Command**
+## ⚠️ Known Issues
+
+- **Flashlight:** Not working due to a device-specific limitation on Rhodep.
+
+---
+
+# 🛠️ Build Instructions
+
+Follow these steps to set up the OrangeFox build environment and compile recovery for Rhodep.
+
+### 1. Setup OrangeFox Sync Environment
 
 ```bash
-ulimit -n 65536
-export BUILD_OFOX=true
-. build/envsetup.sh
-lunch twrp_rhodep-eng
-mka adbd bootimage
+mkdir -p ~/OrangeFox_sync && cd ~/OrangeFox_sync
+git clone https://gitlab.com/OrangeFox/sync.git
+cd sync
+
+# Sync OrangeFox 12.1 into ~/fox_12.1
+./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
 ```
 
-Thanks to
-@Samw662 
-@ZetLink (https://github.com/ZetLink) for base
-@Orange fox
-@TWRP
+### 2. Clone the Rhodep Device Tree
+
+```bash
+mkdir -p ~/fox_12.1/device/motorola
+cd ~/fox_12.1/device/motorola
+
+git clone https://github.com/Akkyhere/OFR_android_device_motorola_rhodep.git \\
+    -b fox_12.1-a16 rhodep
+```
+
+### 3. Environment Setup & Lunch
+
+Run the environment setup and select the Rhodep build target before copying the recovery resources.
+
+```bash
+cd ~/fox_12.1
+
+ulimit -n 65536
+export BUILD_OFOX=true
+export OF_MAINTAINER="Akky"
+
+. build/envsetup.sh
+lunch twrp_rhodep-eng
+```
+
+### 4. Copy Recovery Resources (`twres`)
+
+After completing the environment setup and lunch selection, copy the recovery resources.
+
+```bash
+mkdir -p out/target/product/rhodep/recovery/root/twres
+
+cp -rf device/motorola/rhodep/recovery/root/twres/* \\
+    out/target/product/rhodep/recovery/root/twres/
+```
+
+### 5. Build OrangeFox Recovery
+
+Start the build using all available CPU cores:
+
+```bash
+mka adbd bootimage -j$(nproc)
+```
+
+---
+
+## 🙏 Credits & Acknowledgements
+
+Special thanks to the developers and projects whose work makes this device tree possible.
+
+| Contributor / Project | Contribution |
+|:--|:--|
+| **Samw662** | Original contributions |
+| **ZetLink** | Device tree base |
+| **OrangeFox Team** | OrangeFox Recovery project |
+| **Team Win (TWRP)** | Recovery foundation and upstream work |
+| **LineageOS Team** | LineageOS 24.0 kernel and Rhodep device resources |
+| **Akkyhere** | Rhodep device tree maintenance and development |
+
+This project builds upon the work of the original developers and upstream projects. All respective credits and acknowledgements belong to their contributors.
+
+---
+
+<div align="center">
+
+  **OrangeFox Recovery · Rhodep**
+
+  *Built with ❤️ for the Motorola Moto G82 5G*
+
+  **Maintained by Akkyhere**
+
+</div>
